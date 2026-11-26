@@ -9,3 +9,4 @@ __pycache__/
 *.p12
 .env
 *.local.ps1
+downloads/

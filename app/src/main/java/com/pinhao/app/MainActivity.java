@@ -82,7 +82,7 @@ public class MainActivity extends Activity {
         setContentView(root);
         LinearLayout header=row(); header.setPadding(0,dp(18),0,dp(17));
         LinearLayout brand=column();
-        TextView title=text("拼好",27,INK,true); brand.addView(title);
+        TextView title=text("拼好图",27,INK,true); brand.addView(title);
         TextView subtitle=text("几张照片，一张好图",12,MUTED,false); subtitle.setPadding(0,dp(3),0,0); brand.addView(subtitle);
         header.addView(brand,new LinearLayout.LayoutParams(0,-2,1));
         TextView local=text("●  本机处理",11,GREEN,false); local.setPadding(dp(11),dp(7),dp(11),dp(7));
@@ -418,7 +418,7 @@ public class MainActivity extends Activity {
                 try{startActivity(view);}catch(Exception ex){toast("请到相册的 Pinhao 文件夹查看");}
             }).setPositiveButton("分享",(d,w)-> {
                 Intent share=new Intent(Intent.ACTION_SEND);share.setType(lossless?"image/png":"image/jpeg");
-                share.putExtra(Intent.EXTRA_STREAM,uri);share.setClipData(ClipData.newRawUri("拼好图片",uri));
+                share.putExtra(Intent.EXTRA_STREAM,uri);share.setClipData(ClipData.newRawUri("拼好图图片",uri));
                 share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                 try{startActivity(Intent.createChooser(share,"分享拼图"));}catch(Exception ex){toast("没有可用的分享应用");}
             }).show();

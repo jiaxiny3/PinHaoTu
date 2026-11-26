@@ -6,6 +6,10 @@ if (-not $JavaHome) { $JavaHome = 'C:\Program Files\Java\jdk-17.0.1' }
 $env:JAVA_HOME = $JavaHome
 $buildTools = Join-Path $toolsRoot 'build-tools\android-15'
 $androidJar = Join-Path $toolsRoot 'platform\android-35\android.jar'
+if ($env:ANDROID_HOME) {
+    $androidJar = Join-Path $env:ANDROID_HOME 'platforms\android-35\android.jar'
+    $buildTools = Join-Path $env:ANDROID_HOME 'build-tools\35.0.0'
+}
 if (-not (Test-Path -LiteralPath $androidJar)) { throw 'Android SDK is missing. See README.md.' }
 $buildDir = Join-Path $projectDir 'build\manual'
 $distDir = Join-Path $projectDir 'dist'
@@ -20,7 +24,7 @@ $manifest = [IO.File]::ReadAllText((Join-Path $projectDir 'app\src\main\AndroidM
 $manifest = $manifest.Replace('<manifest ', '<manifest package="com.pinhao.app" ')
 [IO.File]::WriteAllText((Join-Path $buildDir 'AndroidManifest.xml'),$manifest,[Text.UTF8Encoding]::new($false))
 Run-Tool (Join-Path $buildTools 'aapt2.exe') @('compile','--dir',(Join-Path $projectDir 'app\src\main\res'),'-o',(Join-Path $buildDir 'resources.zip'))
-Run-Tool (Join-Path $buildTools 'aapt2.exe') @('link','-o',(Join-Path $buildDir 'base.apk'),'--manifest',(Join-Path $buildDir 'AndroidManifest.xml'),'-I',$androidJar,'--java',(Join-Path $buildDir 'generated'),'--min-sdk-version','29','--target-sdk-version','35','--version-code','1','--version-name','0.1.0',(Join-Path $buildDir 'resources.zip'))
+Run-Tool (Join-Path $buildTools 'aapt2.exe') @('link','-o',(Join-Path $buildDir 'base.apk'),'--manifest',(Join-Path $buildDir 'AndroidManifest.xml'),'-I',$androidJar,'--java',(Join-Path $buildDir 'generated'),'--min-sdk-version','29','--target-sdk-version','35','--version-code','2','--version-name','0.1.1',(Join-Path $buildDir 'resources.zip'))
 $sourceFiles = @(Get-ChildItem (Join-Path $projectDir 'app\src\main\java'),(Join-Path $buildDir 'generated') -Recurse -Filter '*.java' | ForEach-Object FullName)
 Run-Tool (Join-Path $JavaHome 'bin\javac.exe') (@('-encoding','UTF-8','--release','8','-classpath',$androidJar,'-d',(Join-Path $buildDir 'classes')) + $sourceFiles)
 Run-Tool (Join-Path $JavaHome 'bin\jar.exe') @('cf',(Join-Path $buildDir 'classes.jar'),'-C',(Join-Path $buildDir 'classes'),'.')
@@ -32,7 +36,7 @@ if (-not $env:PINHAO_SIGNING_PASSWORD) { throw 'Set PINHAO_SIGNING_PASSWORD to t
 if (-not (Test-Path -LiteralPath $keyFile)) {
     Run-Tool (Join-Path $JavaHome 'bin\keytool.exe') @('-genkeypair','-keystore',$keyFile,'-storepass:env','PINHAO_SIGNING_PASSWORD','-keypass:env','PINHAO_SIGNING_PASSWORD','-alias','pinhao-dev','-dname','CN=Pinhao Development','-keyalg','RSA','-keysize','2048','-validity','10000','-noprompt')
 }
-$apk = Join-Path $distDir 'Pinhao-0.1.0.apk'
+$apk = Join-Path $distDir 'Pinhao-0.1.1.apk'
 Run-Tool (Join-Path $JavaHome 'bin\java.exe') @('-jar',(Join-Path $buildTools 'lib\apksigner.jar'),'sign','--ks',$keyFile,'--ks-key-alias','pinhao-dev','--ks-pass','env:PINHAO_SIGNING_PASSWORD','--key-pass','env:PINHAO_SIGNING_PASSWORD','--out',$apk,(Join-Path $buildDir 'aligned.apk'))
 Run-Tool (Join-Path $JavaHome 'bin\java.exe') @('-jar',(Join-Path $buildTools 'lib\apksigner.jar'),'verify','--verbose',$apk)
 Get-Item -LiteralPath $apk | Select-Object FullName,Length
