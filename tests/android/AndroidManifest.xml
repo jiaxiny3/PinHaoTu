@@ -1,0 +1,6 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.pinhao.fixture">
+ <application android:theme="@android:style/Theme.Material.Light.NoActionBar" android:label="Share fixture">
+  <provider android:name=".SourceProvider" android:authorities="com.pinhao.fixture.images" android:exported="false" android:grantUriPermissions="true" />
+  <activity android:name=".ShareActivity" android:exported="true" />
+ </application>
+</manifest>
